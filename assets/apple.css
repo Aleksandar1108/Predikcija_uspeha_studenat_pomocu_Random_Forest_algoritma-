@@ -1,0 +1,400 @@
+html, body, [class*="css"], .stApp {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
+  color: #f5f5f7;
+}
+
+.stApp, [data-testid="stAppViewContainer"], [data-testid="stHeader"] {
+  background: #000000;
+}
+
+header[data-testid="stHeader"],
+[data-testid="stToolbar"],
+#MainMenu,
+footer {
+  display: none;
+}
+
+.block-container {
+  max-width: 680px;
+  padding-top: 56px;
+  padding-bottom: 72px;
+}
+
+.hero h1,
+.result h2,
+.figure {
+  letter-spacing: -0.03em;
+}
+
+.eyebrow {
+  margin: 0 0 10px;
+  color: #86868b;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.hero h1 {
+  margin: 0 0 14px;
+  font-size: 56px;
+  font-weight: 600;
+  line-height: 1.05;
+  color: #f5f5f7;
+}
+
+.lede {
+  margin: 0;
+  max-width: 34em;
+  color: #a1a1a6;
+  font-size: 19px;
+  line-height: 1.45;
+  font-weight: 400;
+}
+
+.result {
+  background: #1c1c1e;
+  border-radius: 28px;
+  padding: 32px 32px 28px;
+  margin: 8px 0 8px;
+  animation: verdict-in 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.result.pass {
+  box-shadow: 0 0 0 1px rgba(48, 209, 88, 0.45), 0 28px 80px rgba(48, 209, 88, 0.16);
+}
+
+.result.risk {
+  box-shadow: 0 0 0 1px rgba(255, 69, 58, 0.5), 0 28px 80px rgba(255, 69, 58, 0.18);
+}
+
+.result .figure {
+  margin: 4px 0 8px;
+  font-size: 96px;
+  font-weight: 600;
+  line-height: 0.92;
+  color: #30d158;
+}
+
+@keyframes verdict-in {
+  0% {
+    opacity: 0;
+    transform: translateY(36px) scale(0.94);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.result .figure span {
+  margin-left: 2px;
+  font-size: 36px;
+  font-weight: 500;
+  color: #86868b;
+  letter-spacing: -0.03em;
+}
+
+.result.risk .figure {
+  color: #ff453a;
+}
+
+.meter {
+  height: 8px;
+  margin: 6px 0 18px;
+  border-radius: 99px;
+  background: #2c2c2e;
+  overflow: hidden;
+}
+
+.meter span {
+  display: block;
+  height: 100%;
+  border-radius: 99px;
+  background: #30d158;
+}
+
+.result.risk .meter span {
+  background: #ff453a;
+}
+
+.result.bare {
+  background: transparent;
+  box-shadow: none;
+  margin: 0;
+  padding: 4px 0 0;
+  animation: none;
+}
+
+.result h2 {
+  margin: 0 0 6px;
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+.result .aside {
+  margin: 10px 0 0;
+  color: #86868b;
+  font-size: 15px;
+}
+
+.group-label {
+  margin: 28px 16px 8px;
+  color: #8e8e93;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.group-label span {
+  margin-right: 8px;
+  color: #0a84ff;
+  font-weight: 600;
+}
+
+.group-note {
+  margin: -2px 16px 10px;
+  color: #a1a1a6;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+[class*="st-key-ios_"] {
+  background: #1c1c1e;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+[class*="st-key-ios_"] [data-testid="stVerticalBlock"] {
+  gap: 0 !important;
+}
+
+[class*="st-key-ios_"] [data-testid="stElementContainer"] {
+  margin: 0;
+  padding: 0;
+  border-bottom: 0.5px solid rgba(84, 84, 88, 0.55);
+}
+
+[class*="st-key-ios_"] [data-testid="stVerticalBlock"] > [data-testid="stElementContainer"]:last-child {
+  border-bottom: none;
+}
+
+[data-testid="stForm"] {
+  border: none !important;
+  padding: 0 !important;
+  background: transparent !important;
+}
+
+[class*="st-key-ios_"] [data-testid="stSelectbox"],
+[class*="st-key-ios_"] [data-testid="stNumberInput"],
+[class*="st-key-ios_"] [data-testid="stCheckbox"] {
+  min-height: 52px;
+}
+
+[class*="st-key-ios_"] [data-testid="stSelectbox"],
+[class*="st-key-ios_"] [data-testid="stNumberInput"] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 0 16px;
+}
+
+[class*="st-key-ios_"] [data-testid="stWidgetLabel"] {
+  margin: 0;
+  color: #f5f5f7;
+}
+
+[class*="st-key-ios_"] [data-testid="stWidgetLabel"] p {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 400;
+  line-height: 1.25;
+  color: #f5f5f7;
+}
+
+[class*="st-key-ios_"] [data-testid="stSelectbox"] .react-aria-ComboBox,
+[class*="st-key-ios_"] [data-testid="stSelectbox"] [role="group"] {
+  width: auto;
+  min-width: 0;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+[class*="st-key-ios_"] [data-testid="stSelectbox"] input {
+  width: 12.5rem;
+  max-width: 46vw;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  outline: none !important;
+  color: #0a84ff !important;
+  font-size: 16px !important;
+  font-weight: 500;
+  text-align: right;
+  text-overflow: ellipsis;
+  padding: 0 !important;
+}
+
+[class*="st-key-ios_"] [data-testid="stSelectbox"] button {
+  background: transparent !important;
+  border: none !important;
+  color: #8e8e93 !important;
+  width: 28px;
+  min-width: 28px;
+  padding: 0;
+}
+
+[class*="st-key-ios_"] [data-testid="stNumberInputContainer"] {
+  width: auto;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+[class*="st-key-ios_"] [data-testid="stNumberInputStepUp"],
+[class*="st-key-ios_"] [data-testid="stNumberInputStepDown"] {
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  min-width: 28px;
+  height: 28px;
+  background: #2c2c2e !important;
+  border: none !important;
+  border-radius: 8px !important;
+  color: #f5f5f7 !important;
+}
+
+[class*="st-key-ios_"] [data-testid="stNumberInputField"] {
+  width: 72px;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  color: #8e8e93 !important;
+  font-size: 17px !important;
+  text-align: right;
+  padding: 0 !important;
+}
+
+[class*="st-key-ios_"] [data-testid="stCheckbox"] label {
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 52px;
+  margin: 0;
+  padding: 0 16px;
+  cursor: pointer;
+}
+
+[class*="st-key-ios_"] [data-testid="stCheckbox"] label > div:not([data-testid="stWidgetLabel"]) {
+  position: relative;
+  flex: 0 0 51px;
+  width: 51px !important;
+  height: 31px !important;
+  margin: 0;
+  border-radius: 16px !important;
+  background: #39393d !important;
+  transition: background-color 0.2s ease;
+}
+
+[class*="st-key-ios_"] [data-testid="stCheckbox"][data-selected="true"] label > div:not([data-testid="stWidgetLabel"]) {
+  background: #30d158 !important;
+}
+
+[class*="st-key-ios_"] [data-testid="stCheckbox"] label > div:not([data-testid="stWidgetLabel"]) > div {
+  position: absolute !important;
+  top: 2px !important;
+  left: 2px !important;
+  width: 27px !important;
+  height: 27px !important;
+  margin: 0 !important;
+  border-radius: 50% !important;
+  background: #ffffff !important;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.28), 0 1px 1px rgba(0, 0, 0, 0.16);
+  transform: translateX(0);
+  transition: transform 0.2s ease;
+}
+
+[class*="st-key-ios_"] [data-testid="stCheckbox"][data-selected="true"] label > div:not([data-testid="stWidgetLabel"]) > div {
+  transform: translateX(20px);
+}
+
+[data-testid="stElementContainer"]:has([data-testid="stFormSubmitButton"]) {
+  width: 100% !important;
+  flex: 1 1 100% !important;
+  align-self: stretch !important;
+  margin-top: 22px;
+}
+
+[data-testid="stElementContainer"]:has([data-testid="stFormSubmitButton"]) > div,
+[data-testid="stFormSubmitButton"] {
+  width: 100% !important;
+}
+
+[data-testid="stFormSubmitButton"] button {
+  width: 100% !important;
+  height: 54px;
+  border: none !important;
+  border-radius: 980px !important;
+  background: #0a84ff !important;
+  color: #ffffff !important;
+  font-size: 17px !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.01em;
+  transition: transform 0.12s ease, background 0.12s ease;
+}
+
+[data-testid="stFormSubmitButton"] button:hover {
+  background: #409cff !important;
+  color: #ffffff !important;
+  border: none !important;
+}
+
+[data-testid="stFormSubmitButton"] button:active {
+  transform: scale(0.98);
+  background: #0066cc !important;
+}
+
+[data-testid="stFormSubmitButton"] button:disabled {
+  opacity: 0.72;
+}
+
+.st-key-unos [data-testid="stFormSubmitButton"] button:focus {
+  box-shadow: 0 0 0 4px rgba(10, 132, 255, 0.45);
+}
+
+.legal {
+  margin: 22px 16px 0;
+  color: #636366;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+[data-testid="stAlert"] {
+  background: #1c1c1e;
+  color: #f5f5f7;
+  border: none;
+  border-radius: 12px;
+}
+
+[data-testid="stDialog"] [role="dialog"] {
+  background: #161617 !important;
+  border: none !important;
+  border-radius: 28px !important;
+  box-shadow: 0 40px 120px rgba(0, 0, 0, 0.55) !important;
+}
+
+[data-testid="stDialog"] [data-testid="stBaseButton-primary"] {
+  width: 100%;
+  height: 48px;
+  margin-top: 8px;
+  border: none;
+  border-radius: 980px;
+  background: #f5f5f7;
+  color: #1d1d1f;
+  font-weight: 600;
+}
