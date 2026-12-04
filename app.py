@@ -9,7 +9,16 @@ if str(ROOT) not in sys.path:
 
 import streamlit as st
 
-from src.config import MODEL_PATH, NUMERIC_BOUNDS
+from src.config import (
+    COMPARISON_PLOT,
+    CONFUSION_PLOT,
+    CORRELATION_PLOT,
+    DISTRIBUTION_PLOT,
+    IMPORTANCE_PLOT,
+    MODEL_PATH,
+    NUMERIC_BOUNDS,
+    ROC_PLOT,
+)
 from src.prediction.predictor import load_model, predict_student
 
 SCHOOLS = {
@@ -108,13 +117,12 @@ def _theme() -> None:
     st.markdown(f"<style>{css}</style>", unsafe_allow_html=True)
 
 
-def _section(step: str, title: str, note: str | None = None) -> None:
+def _card(title: str, note: str | None = None) -> None:
+    note_html = f'<p class="card-note">{note}</p>' if note else ""
     st.markdown(
-        f'<p class="group-label"><span>{step}</span>{title}</p>',
+        f'<p class="card-title">{title}</p>{note_html}',
         unsafe_allow_html=True,
     )
-    if note:
-        st.markdown(f'<p class="group-note">{note}</p>', unsafe_allow_html=True)
 
 
 def _choice(label: str, mapping: dict, default, help_text: str | None = None):
@@ -142,7 +150,7 @@ def _age(default: int) -> int:
             max_value=high,
             value=default,
             step=1,
-            help="U bazi su učenici od 15 do 22 godine.",
+            help="Klikni u polje i ukucaj broj od 15 do 22.",
         )
     )
 
@@ -156,7 +164,7 @@ def _absences(default: int) -> int:
             max_value=high,
             value=default,
             step=1,
-            help="Koliko časova je propustio u toku godine. Od 0 do 32.",
+            help="Klikni u polje i ukucaj broj od 0 do 32.",
         )
     )
 
@@ -164,8 +172,7 @@ def _absences(default: int) -> int:
 def _verdict_html(result: dict, anchor: bool, bare: bool = False) -> str:
     passed = result["klasa"] == 1
     tone = "pass" if passed else "risk"
-    if bare:
-        tone = f"{tone} bare"
+    extra = " bare" if bare else " live"
     chance = result["verovatnoca_polaganja"] * 100
     other = result["verovatnoca_pada"] * 100
     title = "Verovatno će položiti" if passed else "Verovatno neće položiti"
@@ -181,30 +188,37 @@ def _verdict_html(result: dict, anchor: bool, bare: bool = False) -> str:
         )
     tag = ' id="rezultat"' if anchor else ""
     return f"""
-        <section class="result {tone}"{tag}>
-          <p class="eyebrow">Šansa da položi</p>
-          <p class="figure">{chance:.0f}<span>%</span></p>
-          <div class="meter"><span style="width:{chance:.1f}%"></span></div>
-          <h2>{title}</h2>
-          <p class="aside">{detail}</p>
+        <section class="stage {tone}{extra}"{tag}>
+          <div class="stage-score">
+            <p class="eyebrow">Šansa da položi</p>
+            <p class="figure">{chance:.0f}<span>%</span></p>
+          </div>
+          <div class="stage-copy">
+            <h2>{title}</h2>
+            <p class="aside">{detail}</p>
+            <div class="meter"><span style="width:{chance:.1f}%"></span></div>
+          </div>
         </section>
     """
 
 
-def _hero(result: dict | None) -> None:
-    if result is None:
-        st.markdown(
-            """
-            <header class="hero">
-              <p class="eyebrow">Random Forest</p>
-              <h1>Hoće li položiti?</h1>
-              <p class="lede">Pet kratkih grupa. Nijedno polje nije školska ocena. Dugme otvara procenu preko stranice.</p>
-            </header>
-            """,
-            unsafe_allow_html=True,
-        )
-        return
-    st.markdown(_verdict_html(result, anchor=True), unsafe_allow_html=True)
+def _idle_stage() -> None:
+    st.markdown(
+        """
+        <section class="stage idle">
+          <div class="stage-score">
+            <p class="eyebrow">Šansa da položi</p>
+            <p class="figure">—<span>%</span></p>
+          </div>
+          <div class="stage-copy">
+            <h2>Hoće li položiti?</h2>
+            <p class="aside">Ukucaj godine i izostanke. Ostalo izaberi iz lista. Klik otvara procenu na ovom panou i u prozoru.</p>
+            <div class="meter"><span style="width:0%"></span></div>
+          </div>
+        </section>
+        """,
+        unsafe_allow_html=True,
+    )
 
 
 def _scroll_to_result() -> None:
@@ -224,12 +238,72 @@ def _remember_result() -> None:
     st.session_state["scroll_result"] = True
 
 
-@st.dialog("Procena", width=480, on_dismiss=_remember_result)
+@st.dialog("Procena", width="large", on_dismiss=_remember_result)
 def _show_verdict(result: dict) -> None:
     st.markdown(_verdict_html(result, anchor=False, bare=True), unsafe_allow_html=True)
-    if st.button("U redu", type="primary", use_container_width=True):
+    if st.button("U redu", type="primary", width="stretch"):
         st.session_state["scroll_result"] = True
         st.rerun()
+
+
+def _chart(title: str, note: str, path: Path) -> None:
+    with st.container(key=f"chart_{path.stem}"):
+        st.markdown(
+            f'<p class="chart-kicker">Grafik</p><h3>{title}</h3><p class="chart-note">{note}</p>',
+            unsafe_allow_html=True,
+        )
+        if path.exists():
+            st.image(path, width="stretch")
+        else:
+            st.info("Slika još ne postoji. U terminalu pokrenite: python main.py")
+
+
+def _gallery() -> None:
+    st.markdown(
+        """
+        <header class="page-head">
+          <div>
+            <p class="kicker">Iz treninga</p>
+            <h2>Grafici modela</h2>
+          </div>
+          <p class="lede">Raspodela, korelacija, konfuzija, ROC kriva, važnost atributa i poređenje modela. Isti crteži nastaju kad se model trenira.</p>
+        </header>
+        """,
+        unsafe_allow_html=True,
+    )
+    _chart(
+        "Raspodela",
+        "Završna ocena, ishod, izostanci, prethodni padovi, vreme učenja i nastavak školovanja.",
+        DISTRIBUTION_PLOT,
+    )
+    _chart(
+        "Matrica konfuzije",
+        "Koliko je svaki model na testu pogodio učenike koji su položili i one koji nisu.",
+        CONFUSION_PLOT,
+    )
+    pair_left, pair_right = st.columns(2, gap="medium")
+    with pair_left:
+        _chart(
+            "ROC kriva",
+            "Koliko dobro model razdvaja učenike koji će položiti. Veći AUC znači bolje razdvajanje.",
+            ROC_PLOT,
+        )
+    with pair_right:
+        _chart(
+            "Važnost atributa",
+            "Koliko Random Forest oslanja odluku na svaki podatak o učeniku.",
+            IMPORTANCE_PLOT,
+        )
+    _chart(
+        "Poređenje modela",
+        "Tačnost, F1, odziv za učenike koji nisu položili i ROC AUC, na istom test skupu.",
+        COMPARISON_PLOT,
+    )
+    _chart(
+        "Korelacija",
+        "Veza između atributa. Ocene G1 i G2 su tu radi uvida i nisu ulaz u model.",
+        CORRELATION_PLOT,
+    )
 
 
 @st.cache_resource
@@ -239,13 +313,25 @@ def _cached_model(_mtime: float):
 
 st.set_page_config(
     page_title="Predikcija uspeha",
-    layout="centered",
+    layout="wide",
     initial_sidebar_state="collapsed",
 )
 _theme()
+st.markdown(
+    """
+    <header class="topbar">
+      <div class="brand-mark">P</div>
+      <div>
+        <p class="brand">Predikcija uspeha</p>
+        <p class="brand-note">Random Forest · portugalski skup učenika</p>
+      </div>
+    </header>
+    """,
+    unsafe_allow_html=True,
+)
 
 if not MODEL_PATH.exists():
-    _hero(None)
+    _idle_stage()
     st.warning("Model još nije istreniran. U terminalu pokrenite: python main.py")
     st.stop()
 
@@ -253,71 +339,101 @@ model = _cached_model(MODEL_PATH.stat().st_mtime)
 fresh = st.session_state.pop("open_dialog", False)
 scroll_result = st.session_state.pop("scroll_result", False)
 prediction = st.session_state.get("prediction")
-_hero(None if fresh else prediction)
 
-with st.form("unos"):
-    _section(
-        "01",
-        "Učenik",
-        "Godine se kucaju kao broj, od 15 do 22. Pad razreda jeste u bazi: nijedan, jedanput, dvaput, ili tri i više.",
-    )
-    with st.container(key="ios_ucenik"):
-        sex = _choice("Pol", SEX, "F")
-        age = _age(17)
-        failures = _choice("Koliko puta je pao razred", FAILURES, 0)
-        absences = _absences(4)
+procena, grafici = st.tabs(["Procena", "Grafici"])
 
-    _section(
-        "02",
-        "Škola",
-        "Put i učenje u bazi nisu tačan sat i minut. Učenik je birao jedan od ovih opsega.",
-    )
-    with st.container(key="ios_skola"):
-        school = _choice("Škola", SCHOOLS, "GP")
-        reason = _choice("Zašto je izabrana škola", REASONS, "course")
-        address = _choice("Gde stanuje", ADDRESS, "U")
-        traveltime = _choice("Put do škole", TRAVEL, 1)
-        studytime = _choice("Učenje nedeljno", STUDY, 2)
+with procena:
+    if prediction and not fresh:
+        st.markdown(_verdict_html(prediction, anchor=True), unsafe_allow_html=True)
+    else:
+        _idle_stage()
 
-    _section(
-        "03",
-        "Navike",
-        "Slobodno vreme u bazi nije broj sati. Učenik je birao od veoma malo do veoma mnogo. Isto važi za zdravlje, izlaske i alkohol.",
-    )
-    with st.container(key="ios_navike"):
-        health = _choice("Zdravlje", HEALTH, 3)
-        freetime = _choice("Slobodno vreme", FREE_TIME, 3)
-        goout = _choice("Izlasci sa prijateljima", GOING_OUT, 3)
-        dalc = _choice("Alkohol radnim danima", ALCOHOL, 1)
-        walc = _choice("Alkohol vikendom", ALCOHOL, 2)
+    with st.form("unos"):
+        left, right = st.columns(2, gap="medium")
+        with left:
+            with st.container(key="pane_ucenik"):
+                _card(
+                    "Učenik",
+                    "Godine 15–22, izostanci 0–32. Klikni u polje i ukucaj broj. Pad razreda: nijedan, jedanput, dvaput, ili tri i više.",
+                )
+                age_col, abs_col = st.columns(2)
+                with age_col:
+                    age = _age(17)
+                with abs_col:
+                    absences = _absences(4)
+                sex_col, fail_col = st.columns(2)
+                with sex_col:
+                    sex = _choice("Pol", SEX, "F")
+                with fail_col:
+                    failures = _choice("Koliko puta je pao razred", FAILURES, 0)
+            with st.container(key="pane_navike"):
+                _card(
+                    "Navike",
+                    "Slobodno vreme nije broj sati. U bazi je izbor od veoma malo do veoma mnogo.",
+                )
+                n1, n2 = st.columns(2)
+                with n1:
+                    health = _choice("Zdravlje", HEALTH, 3)
+                    goout = _choice("Izlasci sa prijateljima", GOING_OUT, 3)
+                    walc = _choice("Alkohol vikendom", ALCOHOL, 2)
+                with n2:
+                    freetime = _choice("Slobodno vreme", FREE_TIME, 3)
+                    dalc = _choice("Alkohol radnim danima", ALCOHOL, 1)
+        with right:
+            with st.container(key="pane_skola"):
+                _card(
+                    "Škola",
+                    "Put i učenje u bazi nisu tačan sat i minut, nego jedan od ovih opsega.",
+                )
+                s1, s2 = st.columns(2)
+                with s1:
+                    school = _choice("Škola", SCHOOLS, "GP")
+                    address = _choice("Gde stanuje", ADDRESS, "U")
+                    studytime = _choice("Učenje nedeljno", STUDY, 2)
+                with s2:
+                    reason = _choice("Zašto je izabrana škola", REASONS, "course")
+                    traveltime = _choice("Put do škole", TRAVEL, 1)
+            with st.container(key="pane_porodica"):
+                _card("Porodica", EDUCATION_NOTE)
+                p1, p2 = st.columns(2)
+                with p1:
+                    famsize = _choice("Veličina porodice", FAMILY_SIZE, "GT3")
+                    guardian = _choice("Ko brine o učeniku", GUARDIANS, "mother")
+                    medu = _choice("Obrazovanje majke", EDUCATION, 2)
+                    mjob = _choice("Posao majke", JOBS, "other")
+                with p2:
+                    pstatus = _choice("Roditelji", PARENTS, "T")
+                    famrel = _choice("Odnosi u porodici", RELATIONS, 4)
+                    fedu = _choice("Obrazovanje oca", EDUCATION, 2)
+                    fjob = _choice("Posao oca", JOBS, "other")
 
-    _section("04", "Podrška", "Uključeno znači da. Isključeno znači ne.")
-    with st.container(key="ios_podrska"):
-        higher = _toggle("Želi da nastavi školovanje", True)
-        schoolsup = _toggle("Ima dodatnu nastavu u školi", False)
-        famsup = _toggle("Porodica pomaže oko škole", True)
-        paid = _toggle("Ide na plaćene časove", False)
-        activities = _toggle("Ima vanškolske aktivnosti", True)
-        nursery = _toggle("Išao je u vrtić", True)
-        internet = _toggle("Ima internet kod kuće", True)
-        romantic = _toggle("U vezi je", False)
+        with st.container(key="switch_podrska"):
+            _card("Podrška", "Uključeno znači da. Isključeno znači ne.")
+            t1, t2, t3, t4 = st.columns(4)
+            with t1:
+                higher = _toggle("Želi da nastavi školovanje", True)
+                schoolsup = _toggle("Ima dodatnu nastavu u školi", False)
+            with t2:
+                famsup = _toggle("Porodica pomaže oko škole", True)
+                paid = _toggle("Ide na plaćene časove", False)
+            with t3:
+                activities = _toggle("Ima vanškolske aktivnosti", True)
+                nursery = _toggle("Išao je u vrtić", True)
+            with t4:
+                internet = _toggle("Ima internet kod kuće", True)
+                romantic = _toggle("U vezi je", False)
 
-    _section("05", "Porodica", EDUCATION_NOTE)
-    with st.container(key="ios_porodica"):
-        famsize = _choice("Veličina porodice", FAMILY_SIZE, "GT3")
-        pstatus = _choice("Roditelji", PARENTS, "T")
-        guardian = _choice("Ko brine o učeniku", GUARDIANS, "mother")
-        medu = _choice("Obrazovanje majke", EDUCATION, 2)
-        fedu = _choice("Obrazovanje oca", EDUCATION, 2)
-        mjob = _choice("Posao majke", JOBS, "other")
-        fjob = _choice("Posao oca", JOBS, "other")
-        famrel = _choice("Odnosi u porodici", RELATIONS, 4)
+        hint, action = st.columns([1.7, 1])
+        with hint:
+            st.markdown(
+                '<p class="submit-hint">Dugme otvara procenu. Veliki broj je šansa da učenik položi, ne ocena.</p>',
+                unsafe_allow_html=True,
+            )
+        with action:
+            submitted = st.form_submit_button("Prikaži procenu", type="primary")
 
-    st.markdown(
-        '<p class="group-note">Dugme otvara procenu. Veliki broj je šansa da učenik položi, ne ocena.</p>',
-        unsafe_allow_html=True,
-    )
-    submitted = st.form_submit_button("Prikaži procenu", type="primary")
+with grafici:
+    _gallery()
 
 if submitted:
     st.session_state["prediction"] = predict_student(
