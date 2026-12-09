@@ -176,16 +176,7 @@ def _verdict_html(result: dict, anchor: bool, bare: bool = False) -> str:
     chance = result["verovatnoca_polaganja"] * 100
     other = result["verovatnoca_pada"] * 100
     title = "Verovatno će položiti" if passed else "Verovatno neće položiti"
-    if passed:
-        detail = (
-            f"{other:.0f}% je šansa da ne položi. "
-            "Ovo je procena modela, nije školska ocena."
-        )
-    else:
-        detail = (
-            f"{other:.0f}% je šansa da ne položi. "
-            "Učeniku može trebati podrška. Ovo nije školska ocena."
-        )
+    detail = f"{other:.0f}% je šansa da ne položi."
     tag = ' id="rezultat"' if anchor else ""
     return f"""
         <section class="stage {tone}{extra}"{tag}>
@@ -423,12 +414,7 @@ with procena:
                 internet = _toggle("Ima internet kod kuće", True)
                 romantic = _toggle("U vezi je", False)
 
-        hint, action = st.columns([1.7, 1])
-        with hint:
-            st.markdown(
-                '<p class="submit-hint">Dugme otvara procenu. Veliki broj je šansa da učenik položi, ne ocena.</p>',
-                unsafe_allow_html=True,
-            )
+        _, action = st.columns([1.7, 1])
         with action:
             submitted = st.form_submit_button("Prikaži procenu", type="primary")
 
@@ -479,8 +465,3 @@ if scroll_result and prediction:
 
 if fresh and prediction:
     _show_verdict(prediction)
-
-st.markdown(
-    '<p class="legal">Alat pomaže da se prepozna učenik kome može trebati podrška. Ne služi za ocenjivanje.</p>',
-    unsafe_allow_html=True,
-)

@@ -193,9 +193,7 @@ footer {
 
 .page-head p,
 .card-note,
-.chart-note,
-.submit-hint,
-.legal {
+.chart-note {
   color: #64748b;
 }
 
@@ -378,16 +376,22 @@ footer {
 }
 
 [class*="st-key-switch_"] [data-testid="stCheckbox"] label {
-  display: flex;
+  display: inline-flex;
   flex-direction: row-reverse;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  width: 100%;
+  justify-content: flex-end;
+  gap: 10px;
+  width: fit-content;
+  max-width: 100%;
   min-height: 46px;
   margin: 0;
-  padding: 4px 8px;
+  padding: 4px 2px;
   cursor: pointer;
+}
+
+[class*="st-key-switch_"] [data-testid="stWidgetLabel"] {
+  width: auto !important;
+  flex: 0 1 auto;
 }
 
 [class*="st-key-switch_"] [data-testid="stWidgetLabel"] p {
@@ -469,12 +473,6 @@ footer {
   display: none !important;
 }
 
-.submit-hint {
-  margin: 14px 4px 0;
-  font-size: 13px;
-  line-height: 1.45;
-}
-
 [data-testid="stElementContainer"]:has([data-testid="stFormSubmitButton"]) {
   width: 100% !important;
 }
@@ -501,12 +499,6 @@ footer {
 
 [data-testid="stFormSubmitButton"] button:active {
   transform: scale(0.99);
-}
-
-.legal {
-  margin: 18px 4px 0;
-  font-size: 12px;
-  line-height: 1.45;
 }
 
 [data-testid="stAlert"] {
